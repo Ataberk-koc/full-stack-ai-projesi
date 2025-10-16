@@ -1,0 +1,22 @@
+# 1. Aşama: Uygulamayı Oluşturma (Build)
+# .NET 7.0 SDK imajını kullan
+FROM mcr.microsoft.com/dotnet/sdk:7.0 AS build
+WORKDIR /src
+# Proje dosyasını kopyala ve geri yükle
+COPY ["KONUSARAKOGRENBACKEND.csproj", "./"]
+RUN dotnet restore
+
+# Tüm kaynak kodunu kopyala
+COPY . .
+# Projeyi yayınla (publish)
+RUN dotnet publish -c Release -o /app/publish
+
+# 2. Aşama: Çalıştırma (Runtime)
+# Daha küçük ve güvenli olan Runtime imajını kullan
+FROM mcr.microsoft.com/dotnet/aspnet:7.0 AS final
+WORKDIR /app
+# Yayınlanan dosyaları kopyala
+COPY --from=build /app/publish .
+
+# Uygulamayı başlat
+ENTRYPOINT ["dotnet", "KONUSARAKOGRENBACKEND.dll"]
